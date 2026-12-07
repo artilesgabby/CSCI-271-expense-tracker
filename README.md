@@ -26,13 +26,13 @@ To start a ledger you can reopen later, run `./pennypilot`. Add a transaction wi
 
 ## Four-person presentation split
 
-Use one live terminal session and hand it off in the order below. Each presenter should be able to point to their functions, trace one example, and answer the practice question.
+Use one live terminal session and hand it off in the order below. Aim for about 10 minutes within the 5–15 minute presentation window. Each presenter should be able to point to their functions, trace one example, and answer the practice question.
 
 | Speaker | Functions and code to learn | Live demo and practice question |
 | --- | --- | --- |
 | 1. Omar Abdelrazek — Menu and saving | `main`, `showMenu`, `loadFromFile`, `saveToFile`. Trace startup, the menu loop, and exit. Explain the four-line file format and how `--demo` selects the sample file. | Start with `./pennypilot --demo`. What file does each mode load, and which mode writes to disk? |
 | 2. Gabby (@artilesgabby) — Input and adding | `readText`, `readAmount`, `enterDetails`, `addTransaction`. Explain how the four arrays share one index per record, what `countUsed` means, and how the 100-entry limit is checked. | Choose `1` and add `Practice snack` under `Food` as an expense. Enter `-5` first, then `5`. When does `countUsed` increase? |
-| 3. Angelo (@MaskatsuDev) — Finding and managing records | `printRow`, `displayTransactions`, `searchByName`, `deleteTransaction`. Trace options `3` through `5` in `main`. Updating reuses `enterDetails`. | List with `2`, find `Practice snack` with `3`, update it with `4`, then delete it with `5`. What happens when two records have the same name? |
+| 3. Angelo (@MaskatsuDev) — Finding and managing records | `printRow`, `displayTransactions`, `searchByName`, `deleteTransaction`. Trace options `3` through `5` in `main`. Updating reuses `enterDetails`. | List with `2`, find `Practice snack` with `3`, update it with `4` by re-entering the same name, category, and type with an amount of `6`, then delete it with `5`. What happens when two records have the same name? |
 | 4. @lauryargant — Sorting and reports | `swapTransactions`, `sortByAmount`, `totalFor`, `showDashboard`, `categorySpotlight`, `previewPurchase`. Trace one swap and explain income minus expenses. | Sort with `6`, show `Food` with `7`, preview `50` with `8`, then exit with `0`. Why must a swap move all four fields? |
 
 Names and categories in the console use exact spelling and capitalization. Name-based commands use the first match.
