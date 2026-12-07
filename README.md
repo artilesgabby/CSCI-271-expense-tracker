@@ -4,23 +4,18 @@ This is our CSCI 271 Financial Expense Tracker. We used the C++ draft from Gabri
 
 ## Run the C++ tracker
 
-From the repo folder, compile either version and start the practice session.
+Run these from the repo folder.
 
 ```sh
-# Four presenter files
-g++ -std=c++11 src/main.cpp src/input.cpp src/records.cpp src/reports.cpp -o pennypilot
-
-# Or the complete single-file version
 g++ -std=c++11 ClearLedger.cpp -o pennypilot
-
-./pennypilot --demo
+./pennypilot
 ```
 
-The demo starts with six transactions. Enter `1` to see the **$1,857.85** balance, `3` to see the list, `7` to sort by amount, and `9` to exit. Demo changes reset each time you run it.
+Enter `y` at the first prompt for demo mode. It loads six sample transactions from `examples.txt`. Use `1` for the **$1,857.85** dashboard balance, `3` for the list, `7` to sort, and `9` to exit. Demo changes reset each time.
 
-For your own ledger, run `./pennypilot` without `--demo`. Use `8` to save before exiting with `9`. The app loads your saved records the next time it starts.
+Enter `n` at the first prompt for your own ledger. Use `8` to save and `9` to exit. The app opens your saved records the next time you start in normal mode.
 
-On Windows with MinGW, use `-o pennypilot.exe` and run `.\pennypilot.exe --demo` in PowerShell.
+On Windows with MinGW, compile with `-o pennypilot.exe` and run `.\pennypilot.exe` in PowerShell.
 
 ## Who’s covering what
 
@@ -33,7 +28,7 @@ I’ll run the live C++ demo and explain sorting and the dashboard. Focus on wha
 | Angelo | [records.cpp](src/records.cpp) | Listing, finding, updating, and deleting transactions |
 | Omar (me) | [reports.cpp](src/reports.cpp) | Bubble sort, swapping all four fields, and calculating the balance |
 
-The four files use [PennyPilot.h](src/PennyPilot.h) to share the same arrays. [ClearLedger.cpp](ClearLedger.cpp) puts the full program in one file. After changing the presenter files, run `sh scripts/build-standalone.sh` to refresh it.
+[ClearLedger.cpp](ClearLedger.cpp) is the full program. The files in `src/` are study excerpts with the same presenter labels. If we edit a section, let's keep its excerpt in sync.
 
 - [Code guide](https://docs.google.com/document/d/18qAavmdCNjTfoxgVNgra_n6L33mrv3BadA0v94-u83M/edit)
 - [Google Slides](https://docs.google.com/presentation/d/1Wjj7JWY2FBxtJPCUah-XF_uLKj9-UNABiy1ZK6I4DTw/edit) or [PowerPoint copy](ClearLedger-Presentation.pptx)

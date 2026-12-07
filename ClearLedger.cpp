@@ -1,194 +1,309 @@
 // CSCI 271 - Financial Expense Tracker
 // Team: Omar, Angelo, Gabriela, Laury
-// Standalone edition. Regenerate with sh scripts/build-standalone.sh.
-#include <cmath>
-#include <cstdio>
-#include <fstream>
-#include <iomanip>
 #include <iostream>
-#include <sstream>
+#include <fstream>
 #include <string>
-#include <utility>
-
 using namespace std;
 
+// Function Prototypes
+void showMenu(); // Displays the menu
+void showDashboard(); // Calculates income, expenses and balance
+void addTransaction(); // Stores a new transaction
+void displayTransaction(); // Displays stored transactions
+int searchByNAME(); // Finds a transaction by name
+void updateTransaction(); // Edits an existing transaction
+void deleteTransaction(); // Removes a transaction
+void sortByAmount(); // Sorts transactions by amount
+void saveToFile(); // Saves transactions to a file
+void loadFromFile(string filename); // Loads transactions into the arrays
+bool readDetails(int index); // Reads fields for an add or update
+bool hasText(string line); // Checks that a line contains more than spaces
 
-
-constexpr int CAPACITY = 100;
-
-// One index identifies the same transaction in all four arrays.
-extern std::string names[CAPACITY];
-extern std::string categories[CAPACITY];
-extern std::string types[CAPACITY];
-extern double amounts[CAPACITY];
-extern int countUsed;
-
-// input.cpp
-std::string readText(std::string prompt);
-double readAmount();
-void enterDetails(int index);
-void addTransaction();
-
-// records.cpp
-void printRow(int index);
-void displayTransactions();
-int searchByName(std::string name);
-void deleteTransaction(int index);
-
-// reports.cpp
-void showDashboard();
-void sortByAmount();
-
-
-// main.cpp
-
-// The same index in each array belongs to the same transaction.
-string names[CAPACITY], categories[CAPACITY], types[CAPACITY];
-double amounts[CAPACITY];
+// Data Storage
+const int SIZE = 100;
+string names[SIZE];
+string categories[SIZE];
+string types[SIZE];
+double amounts[SIZE];
 int countUsed = 0;
-const string DATA_FILE = "pennypilot_data.txt";
 
-static void showMenu() {
-    cout << "\n===== Financial Expense Tracker =====\n"
-         << "1. Show Dashboard\n"
-         << "2. Add Transaction\n"
-         << "3. Display Transactions\n"
-         << "4. Search Transaction\n"
-         << "5. Update Transaction\n"
-         << "6. Delete Transaction\n"
-         << "7. Sort by Amount\n"
-         << "8. Save to File\n"
-         << "9. Exit\n";
-}
+// Presenter: Laury
+// Startup, the menu, and saving and loading records
 
-static void loadFromFile(string filename) {
-    // The reader and writer share the same four-line record format.
-    ifstream file(filename);
-    int i = 0;
-    while (i < CAPACITY && getline(file, names[i]) && getline(file, categories[i])
-           && getline(file, types[i]) && file >> amounts[i]) {
-        file.ignore(10000, '\n');
-        if (types[i] == "Income" || types[i] == "Expense") i++;
+int main() {
+    // Demo mode reads the practice file and leaves the saved ledger alone.
+    cout << "Start in demo mode? (y/n): ";
+    string answer;
+    if (!getline(cin, answer)) {
+        return 0;
     }
-    countUsed = i;
-}
-
-static bool saveToFile() {
-    // Finish writing the new copy before replacing the old one.
-    string temporary = DATA_FILE + ".tmp";
-    ofstream file(temporary);
-    file << fixed << setprecision(2);
-    for (int i = 0; i < countUsed; i++)
-        file << names[i] << '\n' << categories[i] << '\n' << types[i] << '\n' << amounts[i] << '\n';
-    file.close();
-    return file && rename(temporary.c_str(), DATA_FILE.c_str()) == 0;
-}
-
-int main(int argc, char* argv[]) {
-    const bool demo = argc == 2 && string(argv[1]) == "--demo";
-    loadFromFile(demo ? "examples.txt" : DATA_FILE);
-    cout << fixed << setprecision(2);
-    if (demo) cout << "Practice session. Changes last for this run only.\n";
-
-    while (cin) {
-        showMenu();
-        string choice = readText("Enter your choice: ");
-        if (!cin || choice == "9") break;
-
-        if (choice == "1") showDashboard();
-        else if (choice == "2") addTransaction();
-        else if (choice == "3") displayTransactions();
-        else if (choice == "4" || choice == "5" || choice == "6") {
-            // Find the record once, then act on that same index.
-            int index = searchByName(readText("Exact transaction name: "));
-            if (index == -1) cout << "Transaction not found.\n";
-            else if (choice == "4") printRow(index);
-            else if (choice == "5") enterDetails(index);
-            else deleteTransaction(index);
-        } else if (choice == "7") sortByAmount();
-        else if (choice == "8") {
-            if (demo) cout << "Demo changes are temporary.\n";
-            else if (saveToFile()) cout << "Transactions saved successfully!\n";
-            else cerr << "Could not save " << DATA_FILE << ".\n";
-        } else {
-            cout << "Choose a number from 1 to 9.\n";
-        }
+    bool demoMode = answer == "y" || answer == "Y";
+    if (demoMode) {
+        loadFromFile("examples.txt");
     }
-    cout << "Goodbye!\n";
-    return 0;
-}
+    else {
+        loadFromFile("pennypilot_data.txt");
+    }
 
-// input.cpp
-
-string readText(string prompt) {
-    string text;
+    int choice = 0;
     do {
-        cout << prompt;
-        if (!getline(cin, text)) return "";
-    } while (text.find_first_not_of(" \t") == string::npos);
-    return text;
-}
-
-// Read one whole line so an entry like "12abc" can be rejected.
-double readAmount() {
-    while (cin) {
-        istringstream line(readText("Amount in dollars: $"));
-        double amount;
-        char extra;
-        if (line >> amount && !(line >> extra) && isfinite(amount) && amount > 0)
-            return amount;
-        if (cin) cout << "Enter a positive number.\n";
-    }
+        showMenu();
+        cout << "Enter your choice: ";
+        if (!(cin >> choice)) {
+            if (cin.eof()) {
+                break;
+            }
+            cin.clear();
+            choice = 0;
+        }
+        // Consume the rest of this line before a function reads a full name.
+        string restOfLine;
+        getline(cin, restOfLine);
+        if (hasText(restOfLine)) {
+            choice = 0;
+        }
+        if (choice == 1) {
+            showDashboard();
+        }
+        else if (choice == 2) {
+            addTransaction();
+        }
+        else if (choice == 3) {
+            displayTransaction();
+        }
+        else if (choice == 4) {
+            int index = searchByNAME();
+            if (index != -1) {
+                cout << "Name: " << names[index] << endl;
+                cout << "Category: " << categories[index] << endl;
+                cout << "Type: " << types[index] << endl;
+                cout << "Amount: $" << amounts[index] << endl;
+            }
+        }
+        else if (choice == 5) {
+            updateTransaction();
+        }
+        else if (choice == 6) {
+            deleteTransaction();
+        }
+        else if (choice == 7) {
+            sortByAmount();
+        }
+        else if (choice == 8) {
+            if (demoMode) {
+                cout << "Demo changes are temporary." << endl;
+            }
+            else {
+                saveToFile();
+            }
+        }
+        else if (choice == 9) {
+            cout << "Goodbye!" << endl;
+        }
+        else {
+            cout << "Invalid choice" << endl;
+        }
+    } while (choice != 9);
     return 0;
 }
 
-void enterDetails(int i) {
-    string name = readText("Name: ");
-    string category = readText("Category: ");
-    string type = readText("1. Income   2. Expense: ");
-    while (cin && type != "1" && type != "2")
-        type = readText("Enter 1 or 2: ");
-    double amount = readAmount();
-    // Commit all four fields only after the input has been read successfully.
-    if (!cin) return;
-    names[i] = name;
-    categories[i] = category;
-    types[i] = (type == "1") ? "Income" : "Expense";
-    amounts[i] = amount;
+void showMenu() {
+    cout << "\n===== Financial Expense Tracker =====" << endl;
+    cout << "1. Show Dashboard" << endl;
+    cout << "2. Add Transaction" << endl;
+    cout << "3. Display Transactions" << endl;
+    cout << "4. Search Transaction" << endl;
+    cout << "5. Update Transaction" << endl;
+    cout << "6. Delete Transaction" << endl;
+    cout << "7. Sort by Amount" << endl;
+    cout << "8. Save to File" << endl;
+    cout << "9. Exit" << endl;
 }
 
-void addTransaction() {
-    if (countUsed == CAPACITY) {
-        cout << "Tracker full. Delete a record to make room.\n";
+void loadFromFile(string filename) {
+    ifstream inFile(filename);
+    if (!inFile.is_open()) {
         return;
     }
-    // The active count is also the index of the next free slot.
-    enterDetails(countUsed);
-    if (cin) countUsed++;
+
+    // Read one record in the same order that saveToFile writes it.
+    string restOfLine;
+    while (countUsed < SIZE &&
+           getline(inFile, names[countUsed]) &&
+           getline(inFile, categories[countUsed]) &&
+           getline(inFile, types[countUsed]) &&
+           inFile >> amounts[countUsed]) {
+        getline(inFile, restOfLine);
+        countUsed++;
+    }
+    inFile.close();
 }
 
-// records.cpp
-
-void printRow(int i) {
-    cout << left << setw(22) << names[i] << setw(16) << categories[i]
-         << setw(10) << types[i] << right << "$" << amounts[i] << '\n';
+void saveToFile() {
+    cout << "\n===== Save To File =====" << endl;
+    ofstream outFile("pennypilot_data.txt");
+    if (!outFile) {
+        cout << "Error opening file." << endl;
+        return;
+    }
+    for (int i = 0; i < countUsed; i++) {
+        // One field per line keeps names like "Bus pass" intact.
+        outFile << names[i] << endl
+                << categories[i] << endl
+                << types[i] << endl
+                << amounts[i] << endl;
+    }
+    outFile.close();
+    if (outFile.fail()) {
+        cout << "Error saving transactions." << endl;
+        return;
+    }
+    cout << "Transactions saved successfully!" << endl;
 }
 
-void displayTransactions() {
-    if (countUsed == 0) cout << "No transactions yet.\n";
-    else cout << left << setw(22) << "NAME" << setw(16) << "CATEGORY"
-              << setw(10) << "TYPE" << "AMOUNT\n";
-    for (int i = 0; i < countUsed; i++) printRow(i);
+// Presenter: Gabriela
+// Reading and checking input and adding transactions
+
+void addTransaction() {
+    if (countUsed >= SIZE) {
+        cout << "Transaction storage is full." << endl;
+        return;
+    }
+    cout << "\n===== Add Transaction =====" << endl;
+    if (!readDetails(countUsed)) {
+        return;
+    }
+    countUsed++;
+    cout << "Transaction added successfully!" << endl;
 }
 
-int searchByName(string name) {
-    for (int i = 0; i < countUsed; i++)
-        if (names[i] == name) return i;
+bool hasText(string line) {
+    for (int i = 0; i < int(line.length()); i++) {
+        if (line[i] != ' ' && line[i] != '\t') {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool readDetails(int index) {
+    string name;
+    string category;
+    string type;
+    double amount;
+
+    do {
+        cout << "Enter transaction name: ";
+        if (!getline(cin, name)) {
+            return false;
+        }
+    } while (!hasText(name));
+
+    do {
+        cout << "Enter category: ";
+        if (!getline(cin, category)) {
+            return false;
+        }
+    } while (!hasText(category));
+
+    do {
+        cout << "Enter type (Income or Expense): ";
+        if (!getline(cin, type)) {
+            return false;
+        }
+    } while (type != "Income" && type != "Expense");
+
+    while (true) {
+        cout << "Enter amount: ";
+        if (cin >> amount) {
+            string restOfLine;
+            getline(cin, restOfLine);
+            if (amount > 0 && !hasText(restOfLine)) {
+                break;
+            }
+        }
+        else {
+            if (cin.eof()) {
+                return false;
+            }
+            // Clear the input error so the next read can discard the bad line.
+            cin.clear();
+            string invalidLine;
+            getline(cin, invalidLine);
+        }
+        if (!cin) {
+            return false;
+        }
+        cout << "Enter a positive number." << endl;
+    }
+
+    // Store all four fields only after the input is valid.
+    names[index] = name;
+    categories[index] = category;
+    types[index] = type;
+    amounts[index] = amount;
+    return true;
+}
+
+// Presenter: Angelo
+// Listing, searching, updating, and deleting transactions
+
+void displayTransaction() {
+    cout << "\n===== All Transactions =====" << endl;
+    if (countUsed == 0) {
+        cout << "No transactions found." << endl;
+        return;
+    }
+    for (int i = 0; i < countUsed; i++) {
+        cout << "Transaction #" << i + 1 << endl;
+        cout << "Name: " << names[i] << endl;
+        cout << "Category: " << categories[i] << endl;
+        cout << "Type: " << types[i] << endl;
+        cout << "Amount: $" << amounts[i] << endl;
+        cout << "------------------------" << endl;
+    }
+}
+
+int searchByNAME() {
+    string searchName;
+    cout << "\n===== Search Transaction =====" << endl;
+    if (countUsed == 0) {
+        cout << "No transactions found." << endl;
+        return -1;
+    }
+    cout << "Enter transaction name: ";
+    if (!getline(cin, searchName)) {
+        return -1;
+    }
+    for (int i = 0; i < countUsed; i++) {
+        if (names[i] == searchName) {
+            return i;
+        }
+    }
+    cout << "Transaction not found." << endl;
     return -1;
 }
 
-void deleteTransaction(int index) {
-    // Fill the gap by copying each later record one place to the left.
+void updateTransaction() {
+    cout << "\n===== Update Transaction =====" << endl;
+    int index = searchByNAME();
+    if (index == -1) {
+        return;
+    }
+    // Reuse the same input checks as adding a record.
+    if (!readDetails(index)) {
+        return;
+    }
+    cout << "Transaction updated successfully!" << endl;
+}
+
+void deleteTransaction() {
+    cout << "\n===== Delete Transaction =====" << endl;
+    int index = searchByNAME();
+    if (index == -1) {
+        return;
+    }
+    // Shift all four fields left to fill the deleted record's slot.
     for (int i = index; i < countUsed - 1; i++) {
         names[i] = names[i + 1];
         categories[i] = categories[i + 1];
@@ -196,48 +311,58 @@ void deleteTransaction(int index) {
         amounts[i] = amounts[i + 1];
     }
     countUsed--;
+    cout << "Transaction deleted successfully!" << endl;
 }
 
-// reports.cpp
+// Presenter: Omar
+// Dashboard calculations and bubble sort
 
 void showDashboard() {
     double totalIncome = 0;
     double totalExpenses = 0;
-
-    // The amount is positive for either type. The type determines which sum it belongs to.
+    double balance = 0;
     for (int i = 0; i < countUsed; i++) {
-        if (types[i] == "Income") totalIncome += amounts[i];
-        else if (types[i] == "Expense") totalExpenses += amounts[i];
+        if (types[i] == "Income") {
+            totalIncome += amounts[i];
+        }
+        else if (types[i] == "Expense") {
+            totalExpenses += amounts[i];
+        }
     }
-
-    cout << "\n===== Dashboard =====\n"
-         << "Total Transactions: " << countUsed << '\n'
-         << "Total Income: $" << totalIncome << '\n'
-         << "Total Expenses: $" << totalExpenses << '\n'
-         << "Current Balance: $" << totalIncome - totalExpenses << '\n';
-}
-
-static void swapTransactions(int i, int j) {
-    // The shared index links these four fields, so they must move together.
-    swap(names[i], names[j]);
-    swap(categories[i], categories[j]);
-    swap(types[i], types[j]);
-    swap(amounts[i], amounts[j]);
+    balance = totalIncome - totalExpenses;
+    cout << "\n===== Dashboard =====" << endl;
+    cout << "Total Transactions: " << countUsed << endl;
+    cout << "Total Income: $" << totalIncome << endl;
+    cout << "Total Expenses: $" << totalExpenses << endl;
+    cout << "Current Balance: $" << balance << endl;
 }
 
 void sortByAmount() {
-    if (countUsed < 2) {
-        cout << "Fewer than two records to sort.\n";
+    cout << "\n===== Sort By Amount =====" << endl;
+    if (countUsed == 0) {
+        cout << "No transactions found." << endl;
         return;
     }
-
-    // After each pass, the largest remaining amount is in its final position.
-    for (int pass = 0; pass < countUsed - 1; pass++) {
-        for (int j = 0; j < countUsed - pass - 1; j++) {
-            if (amounts[j] > amounts[j + 1]) swapTransactions(j, j + 1);
+    // Each pass leaves the largest remaining amount at the right.
+    for (int i = 0; i < countUsed - 1; i++) {
+        for (int j = 0; j < countUsed - i - 1; j++) {
+            if (amounts[j] > amounts[j + 1]) {
+                // Move all four fields together so each record stays intact.
+                double tempAmount = amounts[j];
+                amounts[j] = amounts[j + 1];
+                amounts[j + 1] = tempAmount;
+                string tempName = names[j];
+                names[j] = names[j + 1];
+                names[j + 1] = tempName;
+                string tempCategory = categories[j];
+                categories[j] = categories[j + 1];
+                categories[j + 1] = tempCategory;
+                string tempType = types[j];
+                types[j] = types[j + 1];
+                types[j + 1] = tempType;
+            }
         }
     }
-
-    cout << "Transactions sorted successfully!\n";
-    displayTransactions();
+    cout << "Transactions sorted successfully!" << endl;
+    displayTransaction();
 }

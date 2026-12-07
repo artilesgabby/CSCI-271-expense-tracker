@@ -1,33 +1,66 @@
 // CSCI 271 - Financial Expense Tracker
 // Team: Omar, Angelo, Gabriela, Laury
+// Study excerpt from ClearLedger.cpp. Compile ClearLedger.cpp to run the program.
 
-#include "PennyPilot.h"
+// Presenter: Angelo
+// Listing, searching, updating, and deleting transactions
 
-#include <iomanip>
-#include <iostream>
-
-using namespace std;
-
-void printRow(int i) {
-    cout << left << setw(22) << names[i] << setw(16) << categories[i]
-         << setw(10) << types[i] << right << "$" << amounts[i] << '\n';
+void displayTransaction() {
+    cout << "\n===== All Transactions =====" << endl;
+    if (countUsed == 0) {
+        cout << "No transactions found." << endl;
+        return;
+    }
+    for (int i = 0; i < countUsed; i++) {
+        cout << "Transaction #" << i + 1 << endl;
+        cout << "Name: " << names[i] << endl;
+        cout << "Category: " << categories[i] << endl;
+        cout << "Type: " << types[i] << endl;
+        cout << "Amount: $" << amounts[i] << endl;
+        cout << "------------------------" << endl;
+    }
 }
 
-void displayTransactions() {
-    if (countUsed == 0) cout << "No transactions yet.\n";
-    else cout << left << setw(22) << "NAME" << setw(16) << "CATEGORY"
-              << setw(10) << "TYPE" << "AMOUNT\n";
-    for (int i = 0; i < countUsed; i++) printRow(i);
-}
-
-int searchByName(string name) {
-    for (int i = 0; i < countUsed; i++)
-        if (names[i] == name) return i;
+int searchByNAME() {
+    string searchName;
+    cout << "\n===== Search Transaction =====" << endl;
+    if (countUsed == 0) {
+        cout << "No transactions found." << endl;
+        return -1;
+    }
+    cout << "Enter transaction name: ";
+    if (!getline(cin, searchName)) {
+        return -1;
+    }
+    for (int i = 0; i < countUsed; i++) {
+        if (names[i] == searchName) {
+            return i;
+        }
+    }
+    cout << "Transaction not found." << endl;
     return -1;
 }
 
-void deleteTransaction(int index) {
-    // Fill the gap by copying each later record one place to the left.
+void updateTransaction() {
+    cout << "\n===== Update Transaction =====" << endl;
+    int index = searchByNAME();
+    if (index == -1) {
+        return;
+    }
+    // Reuse the same input checks as adding a record.
+    if (!readDetails(index)) {
+        return;
+    }
+    cout << "Transaction updated successfully!" << endl;
+}
+
+void deleteTransaction() {
+    cout << "\n===== Delete Transaction =====" << endl;
+    int index = searchByNAME();
+    if (index == -1) {
+        return;
+    }
+    // Shift all four fields left to fill the deleted record's slot.
     for (int i = index; i < countUsed - 1; i++) {
         names[i] = names[i + 1];
         categories[i] = categories[i + 1];
@@ -35,4 +68,5 @@ void deleteTransaction(int index) {
         amounts[i] = amounts[i + 1];
     }
     countUsed--;
+    cout << "Transaction deleted successfully!" << endl;
 }

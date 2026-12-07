@@ -1,57 +1,87 @@
 // CSCI 271 - Financial Expense Tracker
 // Team: Omar, Angelo, Gabriela, Laury
+// Study excerpt from ClearLedger.cpp. Compile ClearLedger.cpp to run the program.
 
-#include "PennyPilot.h"
-
-#include <cmath>
-#include <iostream>
-#include <sstream>
-
-using namespace std;
-
-string readText(string prompt) {
-    string text;
-    do {
-        cout << prompt;
-        if (!getline(cin, text)) return "";
-    } while (text.find_first_not_of(" \t") == string::npos);
-    return text;
-}
-
-// Read one whole line so an entry like "12abc" can be rejected.
-double readAmount() {
-    while (cin) {
-        istringstream line(readText("Amount in dollars: $"));
-        double amount;
-        char extra;
-        if (line >> amount && !(line >> extra) && isfinite(amount) && amount > 0)
-            return amount;
-        if (cin) cout << "Enter a positive number.\n";
-    }
-    return 0;
-}
-
-void enterDetails(int i) {
-    string name = readText("Name: ");
-    string category = readText("Category: ");
-    string type = readText("1. Income   2. Expense: ");
-    while (cin && type != "1" && type != "2")
-        type = readText("Enter 1 or 2: ");
-    double amount = readAmount();
-    // Commit all four fields only after the input has been read successfully.
-    if (!cin) return;
-    names[i] = name;
-    categories[i] = category;
-    types[i] = (type == "1") ? "Income" : "Expense";
-    amounts[i] = amount;
-}
+// Presenter: Gabriela
+// Reading and checking input and adding transactions
 
 void addTransaction() {
-    if (countUsed == CAPACITY) {
-        cout << "Tracker full. Delete a record to make room.\n";
+    if (countUsed >= SIZE) {
+        cout << "Transaction storage is full." << endl;
         return;
     }
-    // The active count is also the index of the next free slot.
-    enterDetails(countUsed);
-    if (cin) countUsed++;
+    cout << "\n===== Add Transaction =====" << endl;
+    if (!readDetails(countUsed)) {
+        return;
+    }
+    countUsed++;
+    cout << "Transaction added successfully!" << endl;
+}
+
+bool hasText(string line) {
+    for (int i = 0; i < int(line.length()); i++) {
+        if (line[i] != ' ' && line[i] != '\t') {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool readDetails(int index) {
+    string name;
+    string category;
+    string type;
+    double amount;
+
+    do {
+        cout << "Enter transaction name: ";
+        if (!getline(cin, name)) {
+            return false;
+        }
+    } while (!hasText(name));
+
+    do {
+        cout << "Enter category: ";
+        if (!getline(cin, category)) {
+            return false;
+        }
+    } while (!hasText(category));
+
+    do {
+        cout << "Enter type (Income or Expense): ";
+        if (!getline(cin, type)) {
+            return false;
+        }
+    } while (type != "Income" && type != "Expense");
+
+    while (true) {
+        cout << "Enter amount: ";
+        if (cin >> amount) {
+            string restOfLine;
+            getline(cin, restOfLine);
+            if (amount > 0 && !hasText(restOfLine)) {
+                break;
+            }
+        }
+        else {
+            if (cin.eof()) {
+                return false;
+            }
+            // Clear the input error so the next read can discard the bad line.
+            cin.clear();
+            string invalidLine;
+            getline(cin, invalidLine);
+        }
+        if (!cin) {
+            return false;
+        }
+        cout << "Enter a positive number." << endl;
+    }
+
+    // Store all four fields only after the input is valid.
+    names[index] = name;
+    categories[index] = category;
+    types[index] = type;
+    amounts[index] = amount;
+    return true;
 }
