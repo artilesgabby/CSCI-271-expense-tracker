@@ -1,3 +1,6 @@
+// CSCI 271 - Financial Expense Tracker
+// Team: Omar, Angelo, Gabriela, Laury
+
 #include "PennyPilot.h"
 
 #include <iostream>
@@ -5,22 +8,25 @@
 
 using namespace std;
 
-static double totalFor(string type) {
-    double total = 0;
-    for (int i = 0; i < countUsed; i++)
-        if (types[i] == type) total += amounts[i];
-    return total;
-}
-
 void showDashboard() {
-    double income = totalFor("Income");
-    double expenses = totalFor("Expense");
-    cout << "\n---------------- CLEARLEDGER --------------\n"
-         << "Income: $" << income << "   Expenses: $" << expenses
-         << "   Balance: $" << income - expenses << '\n';
+    double totalIncome = 0;
+    double totalExpenses = 0;
+
+    // The amount is positive for either type. The type determines which sum it belongs to.
+    for (int i = 0; i < countUsed; i++) {
+        if (types[i] == "Income") totalIncome += amounts[i];
+        else if (types[i] == "Expense") totalExpenses += amounts[i];
+    }
+
+    cout << "\n===== Dashboard =====\n"
+         << "Total Transactions: " << countUsed << '\n'
+         << "Total Income: $" << totalIncome << '\n'
+         << "Total Expenses: $" << totalExpenses << '\n'
+         << "Current Balance: $" << totalIncome - totalExpenses << '\n';
 }
 
 static void swapTransactions(int i, int j) {
+    // The shared index links these four fields, so they must move together.
     swap(names[i], names[j]);
     swap(categories[i], categories[j]);
     swap(types[i], types[j]);
@@ -28,33 +34,18 @@ static void swapTransactions(int i, int j) {
 }
 
 void sortByAmount() {
-    // Each pass moves the largest remaining amount to the right.
-    for (int end = countUsed - 1; end > 0; end--)
-        for (int i = 0; i < end; i++)
-            if (amounts[i] > amounts[i + 1]) swapTransactions(i, i + 1);
-    if (countUsed < 2) cout << "Fewer than two records to sort.\n";
-    else displayTransactions();
-}
+    if (countUsed < 2) {
+        cout << "Fewer than two records to sort.\n";
+        return;
+    }
 
-void categorySpotlight() {
-    string category = readText("Expense category (example: Food): ");
-    double spent = 0;
-    int matches = 0;
-    // Keep searching after each match so every purchase is included.
-    for (int i = 0; i < countUsed; i++) {
-        if (categories[i] == category && types[i] == "Expense") {
-            printRow(i);
-            spent += amounts[i];
-            matches++;
+    // After each pass, the largest remaining amount is in its final position.
+    for (int pass = 0; pass < countUsed - 1; pass++) {
+        for (int j = 0; j < countUsed - pass - 1; j++) {
+            if (amounts[j] > amounts[j + 1]) swapTransactions(j, j + 1);
         }
     }
-    cout << matches << " purchase(s) in " << category << " | Total: $" << spent << '\n';
-}
 
-void previewPurchase() {
-    double balance = totalFor("Income") - totalFor("Expense");
-    double price = readAmount();
-    if (!cin) return;
-    cout << "Current balance: $" << balance << " | After purchase: $" << balance - price << '\n';
-    if (price > balance) cout << "You would be short by $" << price - balance << ".\n";
+    cout << "Transactions sorted successfully!\n";
+    displayTransactions();
 }

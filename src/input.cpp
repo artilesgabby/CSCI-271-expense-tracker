@@ -1,3 +1,6 @@
+// CSCI 271 - Financial Expense Tracker
+// Team: Omar, Angelo, Gabriela, Laury
+
 #include "PennyPilot.h"
 
 #include <cmath>
@@ -35,6 +38,7 @@ void enterDetails(int i) {
     while (cin && type != "1" && type != "2")
         type = readText("Enter 1 or 2: ");
     double amount = readAmount();
+    // Commit all four fields only after the input has been read successfully.
     if (!cin) return;
     names[i] = name;
     categories[i] = category;
@@ -47,6 +51,7 @@ void addTransaction() {
         cout << "Tracker full. Delete a record to make room.\n";
         return;
     }
+    // The active count is also the index of the next free slot.
     enterDetails(countUsed);
     if (cin) countUsed++;
 }

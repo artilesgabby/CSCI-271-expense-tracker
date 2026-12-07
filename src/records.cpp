@@ -1,3 +1,6 @@
+// CSCI 271 - Financial Expense Tracker
+// Team: Omar, Angelo, Gabriela, Laury
+
 #include "PennyPilot.h"
 
 #include <iomanip>
@@ -24,6 +27,7 @@ int searchByName(string name) {
 }
 
 void deleteTransaction(int index) {
+    // Fill the gap by copying each later record one place to the left.
     for (int i = index; i < countUsed - 1; i++) {
         names[i] = names[i + 1];
         categories[i] = categories[i + 1];

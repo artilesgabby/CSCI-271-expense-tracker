@@ -21,7 +21,8 @@ export default function ClearLedger() {
   const [transactions, setTransactions] = useState(sampleTransactions);
   const [query, setQuery] = useState("");
   const [sortOrder, setSortOrder] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(null);
+  const selected = transactions[activeIndex];
 
   useEffect(() => {
     try {
@@ -32,7 +33,7 @@ export default function ClearLedger() {
     }
   }, []);
 
-  function addTransaction(event) {
+  function saveTransaction(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const name = form.get("name").trim();
@@ -41,32 +42,44 @@ export default function ClearLedger() {
     const amount = Number(form.get("amount"));
     if (!name || !category || !Number.isFinite(amount) || amount <= 0) return;
 
-    const nextTransactions = [{ name, category, type, amount }, ...transactions];
+    const entry = { name, category, type, amount };
+    const updated = activeIndex === -1
+      ? [...transactions, entry]
+      : transactions.map((item, index) => index === activeIndex ? entry : item);
+    saveLedger(updated);
+    setActiveIndex(null);
+  }
+
+  function removeTransaction(index) {
+    saveLedger(transactions.filter((item, position) => position !== index));
+    setActiveIndex(null);
+  }
+
+  // The browser showcase keeps its own copy of the ledger.
+  function saveLedger(nextTransactions) {
     setTransactions(nextTransactions);
     try {
       localStorage.setItem(storageKey, JSON.stringify(nextTransactions));
     } catch {
       // Keep the entry in the current session if storage is unavailable.
     }
-    setShowForm(false);
   }
 
   let income = 0;
   let expenses = 0;
-  const categoryTotals = new Map();
 
   for (const transaction of transactions) {
     if (transaction.type === "Income") {
       income += transaction.amount;
     } else {
       expenses += transaction.amount;
-      const spent = categoryTotals.get(transaction.category) ?? 0;
-      categoryTotals.set(transaction.category, spent + transaction.amount);
     }
   }
 
   const search = query.trim().toLowerCase();
-  const visible = transactions.filter(({ name }) => name.toLowerCase().includes(search));
+  const visible = transactions
+    .map((item, index) => ({ ...item, index }))
+    .filter(({ name }) => name.toLowerCase().includes(search));
   if (sortOrder === "low") visible.sort((a, b) => a.amount - b.amount);
   if (sortOrder === "high") visible.sort((a, b) => b.amount - a.amount);
 
@@ -74,36 +87,39 @@ export default function ClearLedger() {
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-14">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>ClearLedger</h1>
-          <p className="text-sm text-slate-600">Sample ledger · Changes are saved in this browser.</p>
+          <p className="eyebrow">CSCI 271 / ClearLedger</p>
+          <h1>Financial Expense Tracker</h1>
+          <p className="text-sm text-slate-600">Browser showcase. Changes are saved on this device.</p>
         </div>
         <button
           className="primary-button"
           type="button"
-          aria-expanded={showForm}
-          onClick={() => setShowForm(!showForm)}
+          aria-expanded={activeIndex !== null}
+          onClick={() => setActiveIndex(activeIndex === null ? -1 : null)}
         >
-          {showForm ? "Close form" : "Add transaction"}
+          {activeIndex === null ? "Add transaction" : "Close form"}
         </button>
       </header>
 
-      {showForm && (
-        <form className="panel mb-5 grid gap-4 sm:grid-cols-2" onSubmit={addTransaction}>
-          <label>Name<input name="name" required pattern=".*\S.*" /></label>
-          <label>Category<input name="category" required pattern=".*\S.*" /></label>
-          <label>Type<select name="type"><option>Expense</option><option>Income</option></select></label>
-          <label>Amount<input name="amount" type="number" min="0.01" step="0.01" required /></label>
+      {activeIndex !== null && (
+        <form key={activeIndex} className="panel mb-5 grid gap-4 sm:grid-cols-2" onSubmit={saveTransaction}>
+          <h2 className="sm:col-span-2">{selected ? "Edit transaction" : "New transaction"}</h2>
+          <label>Name<input name="name" defaultValue={selected?.name} required pattern=".*\S.*" /></label>
+          <label>Category<input name="category" defaultValue={selected?.category} required pattern=".*\S.*" /></label>
+          <label>Type<select name="type" defaultValue={selected?.type ?? "Expense"}><option>Expense</option><option>Income</option></select></label>
+          <label>Amount<input name="amount" type="number" min="0.01" step="0.01" defaultValue={selected?.amount} required /></label>
           <button className="primary-button justify-self-start" type="submit">Save transaction</button>
         </form>
       )}
 
-      <dl className="summary grid grid-cols-2 gap-5 sm:grid-cols-3">
-        <div className="col-span-2 sm:col-span-1"><dt>Balance</dt><dd>{dollars.format(income - expenses)}</dd></div>
+      <dl className="summary grid grid-cols-2 gap-5 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1"><dt>Current balance</dt><dd>{dollars.format(income - expenses)}</dd></div>
         <div><dt>Income</dt><dd>{dollars.format(income)}</dd></div>
         <div><dt>Expenses</dt><dd>{dollars.format(expenses)}</dd></div>
+        <div><dt>Transactions</dt><dd>{transactions.length}</dd></div>
       </dl>
 
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
+      <div className="mt-5">
         <section className="panel">
           <h2>Transactions</h2>
           <div className="my-4 grid gap-3 sm:grid-cols-2">
@@ -117,18 +133,22 @@ export default function ClearLedger() {
               </select>
             </label>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Transaction table">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col" className="text-right">Amount</th></tr>
+                <tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col" className="text-right">Amount</th><th scope="col" className="text-right">Actions</th></tr>
               </thead>
               <tbody>
-                {visible.map((item, index) => (
-                  <tr key={index}>
+                {visible.map((item) => (
+                  <tr key={item.index}>
                     <td>{item.name}</td>
                     <td>{item.category}</td>
                     <td className="whitespace-nowrap text-right tabular-nums">
                       {item.type === "Income" ? "+" : "−"}{dollars.format(item.amount)}
+                    </td>
+                    <td className="whitespace-nowrap text-right">
+                      <button className="text-action" type="button" aria-label={`Edit ${item.name}`} onClick={() => { setActiveIndex(item.index); window.scrollTo(0, 0); }}>Edit</button>
+                      <button className="text-action" type="button" aria-label={`Delete ${item.name}`} onClick={() => removeTransaction(item.index)}>Delete</button>
                     </td>
                   </tr>
                 ))}
@@ -138,19 +158,6 @@ export default function ClearLedger() {
           {visible.length === 0 && <p className="py-3 text-sm text-slate-600">No matching transactions.</p>}
         </section>
 
-        <section className="panel">
-          <h2>Spending by category</h2>
-          <ul className="mt-4 space-y-4">
-            {[...categoryTotals].map(([category, total]) => (
-              <li key={category}>
-                <div className="mb-1 flex justify-between gap-3 text-sm">
-                  <span>{category}</span><span className="tabular-nums">{dollars.format(total)}</span>
-                </div>
-                <progress aria-label={category + " share of expenses"} value={total} max={expenses} />
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </main>
   );

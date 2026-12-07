@@ -81,9 +81,21 @@ td {
   border-bottom: 1px solid #dce4f2;
 }
 
-progress {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
-  accent-color: #244fa5;
+.eyebrow {
+  margin-bottom: 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #35558c;
+}
+
+.text-action {
+  padding: 0.4rem;
+  color: #244fa5;
+  cursor: pointer;
+}
+
+.text-action:hover {
+  text-decoration: underline;
 }

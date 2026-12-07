@@ -27,7 +27,5 @@ void deleteTransaction(int index);
 // reports.cpp
 void showDashboard();
 void sortByAmount();
-void categorySpotlight();
-void previewPurchase();
 
 #endif
