@@ -9,7 +9,7 @@ Open Terminal and run these commands. If you already have the repo, skip the fir
 ```sh
 git clone https://github.com/artilesgabby/CSCI-271-expense-tracker.git
 cd CSCI-271-expense-tracker
-g++ -std=c++11 -Wall -Wextra -pedantic PennyPilot.cpp -o pennypilot
+g++ -std=c++11 -Wall -Wextra -pedantic src/*.cpp -o pennypilot
 ./pennypilot --demo
 ```
 
@@ -22,9 +22,11 @@ The demo starts with six transactions from `examples.txt`. Run it from the repo 
 | `8`, then `50` | A projected balance of $1,807.85 |
 | `0` | The program exits and discards demo changes |
 
-To start a ledger you can reopen later, run `./pennypilot`. Add a transaction with `1` and select `0` to save and exit. Run `./pennypilot` again to see your entries. The ledger is stored in `pennypilot_data.txt`. On Windows with MinGW, use `-o pennypilot.exe` and launch it with `.\pennypilot.exe --demo` in PowerShell.
+To start a ledger you can reopen later, run `./pennypilot`. Add a transaction with `1` and select `0` to save and exit. Run `./pennypilot` again to see your entries. The ledger is stored in `pennypilot_data.txt`. On Windows with MinGW, compile with `g++ -std=c++11 src/main.cpp src/input.cpp src/records.cpp src/reports.cpp -o pennypilot.exe` and launch it with `.\pennypilot.exe --demo` in PowerShell.
 
 ## Four-person presentation split
+
+Each presenter has one C++ source file in `src/`. All four use [PennyPilot.h](src/PennyPilot.h), which declares the shared arrays and the functions called across files.
 
 [Download the PowerPoint deck](PennyPilot-Presentation.pptx) and open the speaker notes to rehearse your section.
 
@@ -32,10 +34,10 @@ Use one live terminal session and hand it off in the order below. Aim for about 
 
 | Speaker | Functions and code to learn | Live demo and practice question |
 | --- | --- | --- |
-| 1. Omar Abdelrazek — Menu and saving | `main`, `showMenu`, `loadFromFile`, `saveToFile`. Trace startup, the menu loop, and exit. Explain the four-line file format and how `--demo` selects the sample file. | Start with `./pennypilot --demo`. What file does each mode load, and which mode writes to disk? |
-| 2. Gabby (@artilesgabby) — Input and adding | `readText`, `readAmount`, `enterDetails`, `addTransaction`. Explain how the four arrays share one index per record, what `countUsed` means, and how the 100-entry limit is checked. | Choose `1` and add `Practice snack` under `Food` as an expense. Enter `-5` first, then `5`. When does `countUsed` increase? |
-| 3. Angelo (@MaskatsuDev) — Finding and managing records | `printRow`, `displayTransactions`, `searchByName`, `deleteTransaction`. Trace options `3` through `5` in `main`. Updating reuses `enterDetails`. | List with `2`, find `Practice snack` with `3`, update it with `4` by re-entering the same name, category, and type with an amount of `6`, then delete it with `5`. What happens when two records have the same name? |
-| 4. @lauryargant — Sorting and reports | `swapTransactions`, `sortByAmount`, `totalFor`, `showDashboard`, `categorySpotlight`, `previewPurchase`. Trace one swap and explain income minus expenses. | Sort with `6`, show `Food` with `7`, preview `50` with `8`, then exit with `0`. Why must a swap move all four fields? |
+| 1. Omar Abdelrazek — [main.cpp](src/main.cpp) | `main`, `showMenu`, `loadFromFile`, `saveToFile`. Trace startup, the menu loop, and exit. Explain the four-line file format and how `--demo` selects the sample file. | Start with `./pennypilot --demo`. What file does each mode load, and which mode writes to disk? |
+| 2. Gabby (@artilesgabby) — [input.cpp](src/input.cpp) | `readText`, `readAmount`, `enterDetails`, `addTransaction`. Explain how the four arrays share one index per record, what `countUsed` means, and how the 100-entry limit is checked. | Choose `1` and add `Practice snack` under `Food` as an expense. Enter `-5` first, then `5`. When does `countUsed` increase? |
+| 3. Angelo (@MaskatsuDev) — [records.cpp](src/records.cpp) | `printRow`, `displayTransactions`, `searchByName`, `deleteTransaction`. Trace options `3` through `5` in `main`. Updating reuses `enterDetails`. | List with `2`, find `Practice snack` with `3`, update it with `4` by re-entering the same name, category, and type with an amount of `6`, then delete it with `5`. What happens when two records have the same name? |
+| 4. @lauryargant — [reports.cpp](src/reports.cpp) | `swapTransactions`, `sortByAmount`, `totalFor`, `showDashboard`, `categorySpotlight`, `previewPurchase`. Trace one swap and explain income minus expenses. | Sort with `6`, show `Food` with `7`, preview `50` with `8`, then exit with `0`. Why must a swap move all four fields? |
 
 Names and categories in the console use exact spelling and capitalization. Name-based commands use the first match.
 
