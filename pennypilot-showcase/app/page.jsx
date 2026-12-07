@@ -17,7 +17,7 @@ const dollars = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-export default function PennyPilot() {
+export default function ClearLedger() {
   const [transactions, setTransactions] = useState(sampleTransactions);
   const [query, setQuery] = useState("");
   const [sortOrder, setSortOrder] = useState("");
@@ -74,7 +74,7 @@ export default function PennyPilot() {
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-14">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>PennyPilot</h1>
+          <h1>ClearLedger</h1>
           <p className="text-sm text-slate-600">Sample ledger · Changes are saved in this browser.</p>
         </div>
         <button

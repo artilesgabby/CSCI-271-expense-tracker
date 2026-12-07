@@ -1,7 +1,7 @@
 import "./styles.css";
 
 export const metadata = {
-  title: "PennyPilot",
+  title: "ClearLedger",
   description: "A sample income and expense ledger",
 };
 

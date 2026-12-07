@@ -15,7 +15,7 @@ static double totalFor(string type) {
 void showDashboard() {
     double income = totalFor("Income");
     double expenses = totalFor("Expense");
-    cout << "\n---------------- PENNYPILOT ----------------\n"
+    cout << "\n---------------- CLEARLEDGER --------------\n"
          << "Income: $" << income << "   Expenses: $" << expenses
          << "   Balance: $" << income - expenses << '\n';
 }
