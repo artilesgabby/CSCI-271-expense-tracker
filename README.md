@@ -26,6 +26,8 @@ To start a ledger you can reopen later, run `./pennypilot`. Add a transaction wi
 
 ## Four-person presentation split
 
+[Download the PowerPoint deck](PennyPilot-Presentation.pptx) and open the speaker notes to rehearse your section.
+
 Use one live terminal session and hand it off in the order below. Aim for about 10 minutes within the 5–15 minute presentation window. Each presenter should be able to point to their functions, trace one example, and answer the practice question.
 
 | Speaker | Functions and code to learn | Live demo and practice question |
