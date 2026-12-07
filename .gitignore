@@ -1,0 +1,7 @@
+.DS_Store
+/pennypilot
+/pennypilot.exe
+/pennypilot_data.txt
+/pennypilot_data.txt.tmp
+node_modules/
+.next/
