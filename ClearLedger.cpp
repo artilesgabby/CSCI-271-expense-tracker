@@ -42,7 +42,7 @@ int main() {
         loadFromFile("examples.txt");
     }
     else {
-        loadFromFile("pennypilot_data.txt");
+        loadFromFile("clearledger_data.txt");
     }
 
     int choice = 0;
@@ -141,7 +141,7 @@ void loadFromFile(string filename) {
 
 void saveToFile() {
     cout << "\n===== Save To File =====" << endl;
-    ofstream outFile("pennypilot_data.txt");
+    ofstream outFile("clearledger_data.txt");
     if (!outFile) {
         cout << "Error opening file." << endl;
         return;
