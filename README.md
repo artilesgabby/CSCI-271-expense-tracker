@@ -24,18 +24,34 @@ The program prompts the user to enter a number between 1 and 9, with each number
 8. **Save to File** - Saves transactions to a text file for future use.
 9. **Exit** - Terminates the program.
 
-## Who’s covering what
 
-I’ll run the live C++ demo and explain sorting and the dashboard. Focus on what your functions do, how they work, and why the code is set up that way.
+## How to compile the program
 
-| Person | File | What to cover |
+Compile the program:
+
+```bash
+g++ ClearLedger.cpp -o ClearLedger
+```
+
+Run on Windows using PowerShell:
+
+```powershell
+.\ClearLedger.exe
+```
+
+Run on Linux or macOS:
+
+```bash
+./ClearLedger
+```
+
+
+
+## Who's Covering What
+
+| Person | File | What to Cover |
 | --- | --- | --- |
-| Angelo | [main.cpp](src/main.cpp) | Menu, demo mode, and loading and saving |
-| Gabriela | [input.cpp](src/input.cpp) | Reading and validating input before adding or updating |
-| Laury | [records.cpp](src/records.cpp) | Listing, finding, updating, and deleting transactions |
-| Omar (me) | [reports.cpp](src/reports.cpp) | Bubble sort, swapping all four fields, and calculating the balance |
-
-[ClearLedger.cpp](ClearLedger.cpp) is the full program. The files in `src/` are study excerpts with the same presenter labels. If we edit a section, let's keep its excerpt in sync.
-
-- [Code guide](https://docs.google.com/document/d/18qAavmdCNjTfoxgVNgra_n6L33mrv3BadA0v94-u83M/edit)
-- [Google Slides](https://docs.google.com/presentation/d/1Wjj7JWY2FBxtJPCUah-XF_uLKj9-UNABiy1ZK6I4DTw/edit) or [PowerPoint copy](ClearLedger-Presentation.pptx)
+| Angelo | [main.cpp](src/main.cpp) | Main function, menu, input handling, loading and saving transactions |
+| Gabriela | [input.cpp](src/input.cpp) | Reading and validating input, adding transactions |
+| Laury | [records.cpp](src/records.cpp) | Displaying, searching, updating, and deleting transactions |
+| Omar | [reports.cpp](src/reports.cpp) | Bubble sort, swapping all four fields, and dashboard calculations |
