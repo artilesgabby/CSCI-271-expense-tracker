@@ -33,7 +33,7 @@ double amounts[SIZE];
 int countUsed = 0;
 
 
-// Presenter: Laury
+// Presenter: Angelo
 // Startup, the menu, and saving and loading records
 
 int main() {
@@ -293,7 +293,7 @@ bool readDetails(int index) {
 }
 
 
-// Presenter: Angelo
+// Presenter: Laury
 // Listing, searching, updating, and deleting transactions
 
 void displayTransaction() {
