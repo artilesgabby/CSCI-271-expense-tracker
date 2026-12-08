@@ -2,7 +2,7 @@
 // Team: Omar, Angelo, Gabriela, Laury
 // Study excerpt from ClearLedger.cpp. Compile ClearLedger.cpp to run the program.
 
-// Presenter: Laury
+// Presenter: Angelo
 // Startup, the menu, and saving and loading records
 
 int main() {
