@@ -23,9 +23,9 @@ I’ll run the live C++ demo and explain sorting and the dashboard. Focus on wha
 
 | Person | File | What to cover |
 | --- | --- | --- |
-| Laury | [main.cpp](src/main.cpp) | Menu, demo mode, and loading and saving |
+| Angelo | [main.cpp](src/main.cpp) | Menu, demo mode, and loading and saving |
 | Gabriela | [input.cpp](src/input.cpp) | Reading and validating input before adding or updating |
-| Angelo | [records.cpp](src/records.cpp) | Listing, finding, updating, and deleting transactions |
+| Laury | [records.cpp](src/records.cpp) | Listing, finding, updating, and deleting transactions |
 | Omar (me) | [reports.cpp](src/reports.cpp) | Bubble sort, swapping all four fields, and calculating the balance |
 
 [ClearLedger.cpp](ClearLedger.cpp) is the full program. The files in `src/` are study excerpts with the same presenter labels. If we edit a section, let's keep its excerpt in sync.
