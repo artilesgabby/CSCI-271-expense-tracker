@@ -8,18 +8,18 @@ using namespace std;
 
 // Function Prototypes
 
-void showMenu(); // Displays the menu
-void showDashboard(); // Calculates income, expenses and balance
-void addTransaction(); // Stores a new transaction
-void displayTransaction(); // Displays stored transactions
-int searchByNAME(); // Finds a transaction by name
-void updateTransaction(); // Edits an existing transaction
-void deleteTransaction(); // Removes a transaction
-void sortByAmount(); // Sorts transactions by amount
-void saveToFile(); // Saves transactions to a file
-void loadFromFile(string filename); // Loads transactions into the arrays
-bool readDetails(int index); // Reads fields for an add or update
-bool hasText(string line); // Checks that a line contains more than spaces
+void showMenu();
+void showDashboard();
+void addTransaction();
+void displayTransaction();
+int searchByNAME();
+void updateTransaction();
+void deleteTransaction();
+void sortByAmount();
+void saveToFile();
+void loadFromFile(string filename);
+bool readDetails(int index);
+bool hasText(string line);
 
 // Data Storage
 
@@ -33,7 +33,7 @@ double amounts[SIZE];
 int countUsed = 0;
 
 
-// Presenter: Angelo
+// Presenter: Laury
 // Startup, the menu, and saving and loading records
 
 int main() {
@@ -56,7 +56,7 @@ int main() {
             choice = 0;
         }
 
-        // Consume the rest of this line before a function reads a full name.
+        // Consume the rest of this line.
         string restOfLine;
         getline(cin, restOfLine);
 
@@ -109,6 +109,7 @@ int main() {
 
 
 void showMenu() {
+
     cout << "\n===== Financial Expense Tracker =====" << endl;
     cout << "1. Show Dashboard" << endl;
     cout << "2. Add Transaction" << endl;
@@ -130,7 +131,7 @@ void loadFromFile(string filename) {
         return;
     }
 
-    // Read one record in the same order that saveToFile writes it.
+    // Read records in the same order that saveToFile writes them.
     string restOfLine;
 
     while (countUsed < SIZE &&
@@ -153,18 +154,17 @@ void saveToFile() {
 
     ofstream outFile("clearledger_data.txt");
 
-    if (!outFile) {
+    if (!outFile.is_open()) {
         cout << "Error opening file." << endl;
         return;
     }
 
     for (int i = 0; i < countUsed; i++) {
 
-        // One field per line keeps names like "Bus pass" intact.
-        outFile << names[i] << endl
-                << categories[i] << endl
-                << types[i] << endl
-                << amounts[i] << endl;
+        outFile << names[i] << endl;
+        outFile << categories[i] << endl;
+        outFile << types[i] << endl;
+        outFile << amounts[i] << endl;
     }
 
     outFile.close();
@@ -174,7 +174,8 @@ void saveToFile() {
         return;
     }
 
-    cout << "Transactions saved successfully!" << endl;
+    cout << countUsed << " transaction(s) saved successfully!" << endl;
+    cout << "Saved to clearledger_data.txt" << endl;
 }
 
 
@@ -269,7 +270,7 @@ bool readDetails(int index) {
                 return false;
             }
 
-            // Clear the input error so the next read can discard the bad line.
+            // Clear the input error.
             cin.clear();
 
             string invalidLine;
@@ -283,7 +284,7 @@ bool readDetails(int index) {
         cout << "Enter a positive number." << endl;
     }
 
-    // Store all four fields only after the input is valid.
+    // Store all four fields after the input is valid.
     names[index] = name;
     categories[index] = category;
     types[index] = type;
@@ -293,7 +294,7 @@ bool readDetails(int index) {
 }
 
 
-// Presenter: Laury
+// Presenter: Angelo
 // Listing, searching, updating, and deleting transactions
 
 void displayTransaction() {
@@ -376,7 +377,7 @@ void deleteTransaction() {
         return;
     }
 
-    // Shift all four fields left to fill the deleted record's slot.
+    // Shift all four fields left to fill the deleted slot.
     for (int i = index; i < countUsed - 1; i++) {
 
         names[i] = names[i + 1];
@@ -436,7 +437,7 @@ void sortByAmount() {
 
             if (amounts[j] > amounts[j + 1]) {
 
-                // Move all four fields together so each record stays intact.
+                // Move all four fields together.
                 double tempAmount = amounts[j];
                 amounts[j] = amounts[j + 1];
                 amounts[j + 1] = tempAmount;
