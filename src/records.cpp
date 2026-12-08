@@ -2,7 +2,7 @@
 // Team: Omar, Angelo, Gabriela, Laury
 // Study excerpt from ClearLedger.cpp. Compile ClearLedger.cpp to run the program.
 
-// Presenter: Angelo
+// Presenter: Laury
 // Listing, searching, updating, and deleting transactions
 
 void displayTransaction() {
