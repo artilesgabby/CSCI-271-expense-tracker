@@ -1,21 +1,28 @@
-# ClearLedger
+# ClearLedger - Financial Expense Tracker
 
-This is our CSCI 271 Financial Expense Tracker. We used the C++ draft from Gabriela and Angelo as our base. We kept the original menu and added input checks, loading saved transactions, and a practice mode.
+**Course:** CSCI 271  
+**Team Members:** Angelo, Gabby, Laury, and Omar  
+**Programming Language:** C++
 
-## Run the C++ tracker
+## Introduction
 
-Run these from the repo folder.
+Hello! Our names are Angelo, Gabby, Laury, and Omar, and this is our CSCI 271 Financial Expense Tracker called ClearLedger. We developed this program using C++ to allow users to manage and keep track of their everyday income and expenses.
 
-```sh
-g++ -std=c++11 ClearLedger.cpp -o clearledger
-./clearledger
-```
+The purpose of ClearLedger is to provide users with a simple and organized way to manage their finances, monitor their spending habits, and calculate their current balance.
 
-Enter `y` at the first prompt for demo mode. It loads six sample transactions from `examples.txt`. Use `1` for the **$1,857.85** dashboard balance, `3` for the list, `7` to sort, and `9` to exit. Demo changes reset each time.
+## How It Works
 
-Enter `n` at the first prompt for your own ledger. Use `8` to save and `9` to exit. The app saves to `clearledger_data.txt` and loads it the next time you start in normal mode.
+The program prompts the user to enter a number between 1 and 9, with each number corresponding to a different function.
 
-On Windows with MinGW, compile with `-o clearledger.exe` and run `.\clearledger.exe` in PowerShell.
+1. **Show Dashboard** - Displays total income, total expenses, current balance, and the number of transactions.
+2. **Add Transaction** - Allows the user to enter a transaction name, category, type, and amount.
+3. **Display Transactions** - Displays all currently stored transactions.
+4. **Search Transaction** - Searches for a specific transaction by name.
+5. **Update Transaction** - Allows the user to modify an existing transaction.
+6. **Delete Transaction** - Removes a selected transaction.
+7. **Sort by Amount** - Sorts transactions from the lowest to the highest amount.
+8. **Save to File** - Saves transactions to a text file for future use.
+9. **Exit** - Terminates the program.
 
 ## Who’s covering what
 
