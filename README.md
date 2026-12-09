@@ -6,7 +6,7 @@
 
 ## Introduction
 
-Hello! Our names are Angelo, Gabby, Laury, and Omar, and this is our CSCI 271 Financial Expense Tracker called ClearLedger. We used C++ as the coding language to allow users to manage, manipulate and keep track of their everyday income and expenses.
+Hello! Our names are Angelo, Gabby, Laury, and Omar, and this is our CSCI 271 Financial Expense Tracker called ClearLedger. We used C++ as the coding language to write a program that allows users to manage, manipulate and keep track of their everyday income and expenses.
 
 The purpose of ClearLedger is to provide users with a simple and organized interface that allows them to manage their finances, monitor their spending habits, and calculate their current balance.
 
