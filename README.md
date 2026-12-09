@@ -25,7 +25,7 @@ The program prompts the user to enter a number between 1 and 9, with each number
 9. **Exit** - Terminates the program.
 
 
-## How to compile the program
+## How to manually compile the program
 
 Compile the program:
 
